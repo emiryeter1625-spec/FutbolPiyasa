@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FutbolPiyasa - Tahmin Oyunu</title>
+
+<style>
+body { margin:0; font-family:Arial; background:#f2f4f8; }
+header { background:#003366; color:white; padding:15px; text-align:center; }
+nav { background:#0055aa; padding:10px; text-align:center; }
+nav button { padding:10px 20px; margin:5px; border:none; border-radius:5px; cursor:pointer; font-weight:bold; }
+.container { padding:20px; }
+.card { background:white; padding:15px; margin:10px 0; border-radius:8px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+.hidden { display:none; }
+input { padding:10px; width:250px; }
+.play-btn { background:#28a745; color:white; border:none; padding:10px 15px; border-radius:5px; cursor:pointer; }
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>⚽ FutbolPiyasa</h1>
+<p>Gelişmiş Futbolcu Tahmin Oyunu</p>
+</header>
+
+<div class="container">
+<h2>Futbolcuyu Tahmin Et 🎯</h2>
+
+<p id="hint"></p>
+
+<input type="text" id="guess" placeholder="Futbolcu adını yaz">
+<button class="play-btn" onclick="checkGuess()">Tahmin Et</button>
+<button onclick="startGame()">Yeni Oyun</button>
+
+<p id="result"></p>
+</div>
+
+<script>
+
+const players = [
+{name:"Lionel Messi", hint:"Arjantinli efsane, 8 Ballon d'Or"},
+{name:"Cristiano Ronaldo", hint:"Portekizli süperstar"},
+{name:"Kylian Mbappé", hint:"Fransız hızlı forvet"},
+{name:"Erling Haaland", hint:"Norveçli gol makinesi"},
+{name:"Neymar Jr", hint:"Brezilyalı çalım ustası"},
+{name:"Kevin De Bruyne", hint:"Belçikalı orta saha"},
+{name:"Mohamed Salah", hint:"Mısırlı sağ kanat"},
+{name:"Robert Lewandowski", hint:"Polonyalı golcü"},
+{name:"Karim Benzema", hint:"Fransız forvet"},
+{name:"Luka Modric", hint:"Hırvat orta saha"},
+{name:"Jude Bellingham", hint:"İngiliz genç yıldız"},
+{name:"Vinicius Jr", hint:"Real Madrid sol kanat"},
+{name:"Harry Kane", hint:"İngiliz forvet"},
+{name:"Antoine Griezmann", hint:"Fransız oyun kurucu"},
+{name:"Pedri", hint:"Barcelona genç yetenek"},
+{name:"Gavi", hint:"İspanyol orta saha"},
+{name:"Bernardo Silva", hint:"Portekizli teknik oyuncu"},
+{name:"Bruno Fernandes", hint:"Manchester United kaptanı"},
+{name:"Victor Osimhen", hint:"Nijeryalı forvet"},
+{name:"Son Heung Min", hint:"Güney Koreli yıldız"},
+{name:"Riyad Mahrez", hint:"Cezayirli kanat"},
+{name:"Bukayo Saka", hint:"Arsenal genç yıldız"},
+{name:"Alisson Becker", hint:"Brezilyalı kaleci"},
+{name:"Thibaut Courtois", hint:"Belçikalı kaleci"},
+{name:"Marc Andre ter Stegen", hint:"Barcelona kalecisi"}
+];
+
+let currentPlayer = {};
+
+function normalize(str) {
+    return str.toLowerCase()
+        .replace(/ç/g,"c")
+        .replace(/ğ/g,"g")
+        .replace(/ı/g,"i")
+        .replace(/ö/g,"o")
+        .replace(/ş/g,"s")
+        .replace(/ü/g,"u")
+        .replace(/[^a-z0-9 ]/g,"");
+}
+
+// Levenshtein Distance
+function levenshtein(a, b) {
+    const matrix = [];
+    for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+    for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+    for (let i = 1; i <= b.length; i++) {
+        for (let j = 1; j <= a.length; j++) {
+            if (b.charAt(i - 1) == a.charAt(j - 1)) {
+                matrix[i][j] = matrix[i - 1][j - 1];
+            } else {
+                matrix[i][j] = Math.min(
+                    matrix[i - 1][j - 1] + 1,
+                    matrix[i][j - 1] + 1,
+                    matrix[i - 1][j] + 1
+                );
+            }
+        }
+    }
+    return matrix[b.length][a.length];
+}
+
+function isCorrect(userInput, correctName) {
+    userInput = normalize(userInput);
+    correctName = normalize(correctName);
+
+    if (correctName.includes(userInput)) return true;
+
+    const distance = levenshtein(userInput, correctName);
+    return distance <= 2; // küçük yazım hatalarına tolerans
+}
+
+function startGame() {
+    currentPlayer = players[Math.floor(Math.random() * players.length)];
+    document.getElementById("hint").innerText = "İpucu: " + currentPlayer.hint;
+    document.getElementById("result").innerText = "";
+    document.getElementById("guess").value = "";
+}
+
+function checkGuess() {
+    const guess = document.getElementById("guess").value;
+
+    if (isCorrect(guess, currentPlayer.name)) {
+        document.getElementById("result").innerHTML = "✅ Doğru Tahmin!";
+    } else {
+        document.getElementById("result").innerHTML = "❌ Yanlış! Doğru cevap: " + currentPlayer.name;
+    }
+}
+
+startGame();
+
+</script>
+
+</body>
+</html>
